@@ -23,13 +23,17 @@ fn main() -> ExitCode {
     let silent = quiet || action == "ensure";
     match run(action, quiet) {
         Ok(text) => {
-            if !silent && !text.is_empty() {
+            if quiet && action == "status" {
+                println!("{text}");
+            } else if !silent && !text.is_empty() {
                 win::message(&text, false);
             }
             ExitCode::SUCCESS
         }
         Err(error) => {
-            if !silent {
+            if silent {
+                eprintln!("{action} failed ({error})");
+            } else {
                 win::message(&error.to_string(), true);
             }
             ExitCode::FAILURE
@@ -59,6 +63,14 @@ fn run(action: &str, quiet: bool) -> io::Result<String> {
     if action == "ensure" && (!paths.state.try_exists()? || paths.deskboxes()?) {
         return Ok(String::new());
     }
+    if !matches!(
+        action,
+        "install" | "uninstall" | "enable" | "enable-native" | "disable" | "restore" | "ensure"
+    ) {
+        return Err(io::Error::other(
+            "restore-win-tab.exe [install | status | enable | enable-native | disable | restore | uninstall] [--quiet]",
+        ));
+    }
     let _lock = paths.lock()?;
     match action {
         "install" => {
@@ -85,9 +97,7 @@ fn run(action: &str, quiet: bool) -> io::Result<String> {
         "disable" => change(&paths, Change::Grid),
         "restore" => change(&paths, Change::Restore),
         "ensure" => change(&paths, Change::Ensure),
-        _ => Err(io::Error::other(
-            "restore-win-tab.exe [install | status | enable | enable-native | disable | restore | uninstall] [--quiet]",
-        )),
+        _ => unreachable!(),
     }
 }
 

@@ -11,6 +11,8 @@ Use Windows Task View and virtual desktops with the [WinRust](https://github.com
 
 程序界面随 Windows 显示语言切换中英文。安装时不改桌面设置。旧版命令文件会备份为 `restore-win-tab.txt.legacy`，原来的 PowerShell 和 VBS 脚本不会再运行。新版遵循 WinRust 建议，通过重新登录完成切换，省去了需要提权并终止桌面进程的热切换。
 
+如果从 OneDrive 启动时报“拒绝访问”，请检查当前账户能否写入提示中的目标目录。建议将发布版下载到本机的“下载”目录后运行，无需提权。
+
 ## Install and use
 
 Requires Windows x64, WinRust with `rs-shell --overlay` and topbar, and the search card for menu commands. Windows must still use Explorer as its normal login shell. This tool leaves Winlogon settings alone.
@@ -19,7 +21,9 @@ Requires Windows x64, WinRust with `rs-shell --overlay` and topbar, and the sear
 2. If you use DeskBoxes, remove its WinRust mod and quit it first. Its installer selects the WinRust grid and removes this command file. While `deskboxes.txt` or `deskboxes-bar.rhai` is present, this helper blocks native modes, skips the guard and leaves shell values alone on restore.
 3. Open **Alt+Space**, search for **Win+Tab** and select a mode. **Save your work, sign out and sign back in.** Press Win+Tab and try creating a virtual desktop. Check **status** to see whether Explorer owns both the shell and the taskbar.
 
-The same actions are available from the downloaded program, for example `.\restore-win-tab.exe enable`. Add `--quiet` to suppress dialogs. Exit code 0 means success, 1 means failure.
+The same actions are available from the downloaded program, for example `.\restore-win-tab.exe enable`. Add `--quiet` to suppress dialogs. Redirect stdout to capture status or stderr to capture errors. Exit code 0 means success, 1 means failure.
+
+If setup reports access denied when launched from OneDrive, check your account's write access to the displayed directory. Use a local Downloads folder for the release. Administrator privileges are unnecessary.
 
 | Action | Effect |
 | --- | --- |

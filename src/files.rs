@@ -49,13 +49,17 @@ impl Paths {
     }
 
     pub fn lock(&self) -> io::Result<fs::File> {
-        fs::create_dir_all(self.helper.parent().unwrap())?;
+        let folder = self.helper.parent().unwrap();
+        fs::create_dir_all(folder).map_err(|error| {
+            io::Error::new(error.kind(), format!("{} ({error})", folder.display()))
+        })?;
         fs::OpenOptions::new()
             .write(true)
             .create_new(true)
             .share_mode(0)
             .custom_flags(FILE_FLAG_DELETE_ON_CLOSE)
             .open(self.helper.with_file_name("change.lock"))
+            .map_err(|error| io::Error::new(error.kind(), format!("change.lock ({error})")))
     }
 
     pub fn read_state(&self) -> io::Result<Option<State>> {
